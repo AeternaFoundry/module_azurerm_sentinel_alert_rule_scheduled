@@ -164,10 +164,50 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_alert_rule_scheduleds : (
+        v.event_grouping == null || (contains(["AlertPerResult", "SingleAlert"], v.event_grouping.aggregation_method))
+      )
+    ])
+    error_message = "must be one of: AlertPerResult, SingleAlert"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_scheduleds : (
+        v.tactics == null || (alltrue([for x in v.tactics : contains(["Collection", "CommandAndControl", "CredentialAccess", "DefenseEvasion", "Discovery", "Execution", "Exfiltration", "Impact", "ImpairProcessControl", "InhibitResponseFunction", "InitialAccess", "LateralMovement", "Persistence", "PreAttack", "PrivilegeEscalation", "Reconnaissance", "ResourceDevelopment"], x)]))
+      )
+    ])
+    error_message = "must be one of: Collection, CommandAndControl, CredentialAccess, DefenseEvasion, Discovery, Execution, Exfiltration, Impact, ImpairProcessControl, InhibitResponseFunction, InitialAccess, LateralMovement, Persistence, PreAttack, PrivilegeEscalation, Reconnaissance, ResourceDevelopment"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_scheduleds : (
         v.techniques == null || (alltrue([for x in v.techniques : length(x) > 0]))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_scheduleds : (
+        v.incident == null || (v.incident.grouping.entity_matching_method == null || (contains(["AllEntities", "AnyAlert", "Selected"], v.incident.grouping.entity_matching_method)))
+      )
+    ])
+    error_message = "must be one of: AllEntities, AnyAlert, Selected"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_scheduleds : (
+        v.incident == null || (v.incident.grouping.by_entities == null || (alltrue([for x in v.incident.grouping.by_entities : contains(["Account", "AzureResource", "CloudApplication", "DNS", "File", "FileHash", "Host", "IP", "MailCluster", "MailMessage", "Mailbox", "Malware", "Process", "RegistryKey", "RegistryValue", "SecurityGroup", "SubmissionMail", "URL"], x)])))
+      )
+    ])
+    error_message = "must be one of: Account, AzureResource, CloudApplication, DNS, File, FileHash, Host, IP, MailCluster, MailMessage, Mailbox, Malware, Process, RegistryKey, RegistryValue, SecurityGroup, SubmissionMail, URL"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_scheduleds : (
+        v.incident == null || (v.incident.grouping.by_alert_details == null || (alltrue([for x in v.incident.grouping.by_alert_details : contains(["DisplayName", "Severity"], x)])))
+      )
+    ])
+    error_message = "must be one of: DisplayName, Severity"
   }
   validation {
     condition = alltrue([
@@ -180,10 +220,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_alert_rule_scheduleds : (
+        contains(["High", "Informational", "Low", "Medium"], v.severity)
+      )
+    ])
+    error_message = "must be one of: High, Informational, Low, Medium"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_scheduleds : (
         length(v.query) > 0
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_scheduleds : (
+        v.trigger_operator == null || (contains(["Equal", "GreaterThan", "LessThan", "NotEqual"], v.trigger_operator))
+      )
+    ])
+    error_message = "must be one of: Equal, GreaterThan, LessThan, NotEqual"
   }
   validation {
     condition = alltrue([
@@ -228,6 +284,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_alert_rule_scheduleds : (
+        v.alert_details_override == null || alltrue([for item in v.alert_details_override : (item.dynamic_property == null || alltrue([for item in item.dynamic_property : (contains(["AlertLink", "ConfidenceLevel", "ConfidenceScore", "ExtendedLinks", "ProductComponentName", "ProductName", "ProviderName", "RemediationSteps", "SubTechniques", "Techniques"], item.name))]))])
+      )
+    ])
+    error_message = "must be one of: AlertLink, ConfidenceLevel, ConfidenceScore, ExtendedLinks, ProductComponentName, ProductName, ProviderName, RemediationSteps, SubTechniques, Techniques"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_scheduleds : (
         v.alert_details_override == null || alltrue([for item in v.alert_details_override : (item.dynamic_property == null || alltrue([for item in item.dynamic_property : (length(item.value) > 0)]))])
       )
     ])
@@ -240,6 +304,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_scheduleds : (
+        v.entity_mapping == null || alltrue([for item in v.entity_mapping : (contains(["Account", "AzureResource", "CloudApplication", "DNS", "File", "FileHash", "Host", "IP", "MailCluster", "MailMessage", "Mailbox", "Malware", "Process", "RegistryKey", "RegistryValue", "SecurityGroup", "SubmissionMail", "URL"], item.entity_type))])
+      )
+    ])
+    error_message = "must be one of: Account, AzureResource, CloudApplication, DNS, File, FileHash, Host, IP, MailCluster, MailMessage, Mailbox, Malware, Process, RegistryKey, RegistryValue, SecurityGroup, SubmissionMail, URL"
   }
   validation {
     condition = alltrue([
@@ -265,6 +337,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 16 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
