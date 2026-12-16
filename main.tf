@@ -6,18 +6,18 @@ resource "azurerm_sentinel_alert_rule_scheduled" "sentinel_alert_rule_scheduleds
   name                        = each.value.name
   query                       = each.value.query
   severity                    = each.value.severity
-  techniques                  = each.value.techniques
-  tactics                     = each.value.tactics
-  suppression_enabled         = each.value.suppression_enabled
-  suppression_duration        = each.value.suppression_duration
-  query_period                = each.value.query_period
+  alert_rule_template_guid    = each.value.alert_rule_template_guid
+  alert_rule_template_version = each.value.alert_rule_template_version
+  custom_details              = each.value.custom_details
   description                 = each.value.description
   enabled                     = each.value.enabled
-  trigger_operator            = each.value.trigger_operator
-  custom_details              = each.value.custom_details
-  alert_rule_template_version = each.value.alert_rule_template_version
-  alert_rule_template_guid    = each.value.alert_rule_template_guid
   query_frequency             = each.value.query_frequency
+  query_period                = each.value.query_period
+  suppression_duration        = each.value.suppression_duration
+  suppression_enabled         = each.value.suppression_enabled
+  tactics                     = each.value.tactics
+  techniques                  = each.value.techniques
+  trigger_operator            = each.value.trigger_operator
   trigger_threshold           = each.value.trigger_threshold
 
   dynamic "alert_details_override" {
